@@ -13,6 +13,7 @@ import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { PageHeader, PageShell } from "@/components/layout/PageShell";
 import { progressLabel } from "@/components/problems/problem-ui";
 import { prisma } from "@/lib/prisma";
+import { publicArticleWhere } from "@/lib/publication";
 
 // The dashboard is largely a read-only summary that does not need to be
 // fully dynamic on every request. Tag-based revalidation is intentionally
@@ -138,7 +139,7 @@ export default async function DashboardPage() {
       },
     }),
     prisma.userArticleProgress.findMany({
-      where: { userId: user.id },
+      where: { userId: user.id, article: publicArticleWhere() },
       orderBy: { readAt: "desc" },
       select: {
         id: true,

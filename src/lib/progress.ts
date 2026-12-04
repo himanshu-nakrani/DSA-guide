@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
+import { publicArticleWhere } from "@/lib/publication";
 
 /**
  * Per-request memoization: within a single server render, multiple components
@@ -10,7 +11,7 @@ import { prisma } from "@/lib/prisma";
  */
 export const getUserReadArticleSlugs = cache(async (userId: string) => {
   const rows = await prisma.userArticleProgress.findMany({
-    where: { userId },
+    where: { userId, article: publicArticleWhere() },
     select: { article: { select: { slug: true } } },
   });
 
