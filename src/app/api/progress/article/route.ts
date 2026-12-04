@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
+import { publicArticleWhere } from "@/lib/publication";
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
@@ -34,11 +35,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const article = await prisma.article.findUnique({
-    where: { slug: body.slug },
+  const article = await prisma.article.findFirst({
+    where: publicArticleWhere(body.slug),
     select: { id: true },
   });
   if (!article) {
+    // Return the same response for unknown and unpublished records so this
+    // endpoint cannot be used as a draft-slug existence oracle.
     return NextResponse.json({ error: "Article not found." }, { status: 404 });
   }
 
